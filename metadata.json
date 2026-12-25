@@ -1,0 +1,6 @@
+{
+  "name": "Eternal AI",
+  "description": "A futuristic AI digital human platform for preserving memories, exploring personality DNA, shared family rooms, and consent-based digital twins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

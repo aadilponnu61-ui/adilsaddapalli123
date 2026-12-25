@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences, rendering quality, AI disclosure consent, and companion defaults.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "reducedMotion": { "type": "boolean" },
+        "renderQuality": { "type": "string", "enum": ["CINEMATIC", "BALANCED", "POWER_SAVER"] },
+        "voiceOutputEnabled": { "type": "boolean" },
+        "aiDisclosureAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "reducedMotion", "renderQuality", "voiceOutputEnabled", "aiDisclosureAccepted", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Preserved photo, video, voice note, or personal story with explicit AI recall approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string", "enum": ["PHOTO", "VIDEO", "VOICE", "STORY"] },
+        "yearLabel": { "type": "string" },
+        "mediaUri": { "type": "string" },
+        "tags": { "type": "array" },
+        "approvedForAi": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "category", "yearLabel", "tags", "approvedForAi", "createdAt", "updatedAt"]
+    },
+    "CompanionProfile": {
+      "title": "CompanionProfile",
+      "description": "User-generated digital human, AI companion, memorial tribute, or consent-based Living Digital Twin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "avatarKey": { "type": "string", "enum": ["aria", "julian", "nova", "elias", "custom"] },
+        "genderPresentation": { "type": "string" },
+        "relationLabel": { "type": "string" },
+        "speakingStyle": { "type": "string" },
+        "bioNote": { "type": "string" },
+        "kind": { "type": "string", "enum": ["COMPANION", "MEMORIAL_TRIBUTE", "LIVING_TWIN"] },
+        "warmth": { "type": "integer" },
+        "humor": { "type": "integer" },
+        "analytical": { "type": "integer" },
+        "empathy": { "type": "integer" },
+        "expressiveness": { "type": "integer" },
+        "adaptability": { "type": "integer" },
+        "memoryRecall": { "type": "integer" },
+        "relationshipDepth": { "type": "integer" },
+        "consentVerified": { "type": "boolean" },
+        "consentStatement": { "type": "string" },
+        "voicePermission": { "type": "boolean" },
+        "avatarPermission": { "type": "boolean" },
+        "sampleMediaUri": { "type": "string" },
+        "generatedAvatarPath": { "type": "string" },
+        "sideAvatarPath": { "type": "string" },
+        "generationStatus": { "type": "string", "enum": ["PREBUILT", "DRAFT", "ANALYZED", "GENERATED", "FAILED"] },
+        "generationNotes": { "type": "string" },
+        "lightingPreset": { "type": "string" },
+        "backgroundPreset": { "type": "string" },
+        "linkedVoiceId": { "type": "string" },
+        "linkedVoiceName": { "type": "string" },
+        "referencePhotoCount": { "type": "integer" },
+        "referenceVideoSelected": { "type": "boolean" },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "avatarKey", "relationLabel", "speakingStyle", "bioNote", "kind", "warmth", "humor", "analytical", "empathy", "expressiveness", "adaptability", "memoryRecall", "relationshipDepth", "consentVerified", "consentStatement", "voicePermission", "avatarPermission", "revoked", "createdAt", "updatedAt"]
+    },
+    "VoiceModelRecord": {
+      "title": "VoiceModelRecord",
+      "description": "Authorized voice DNA profile and optional ElevenLabs cloned voice reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "subjectRelation": { "type": "string" },
+        "provider": { "type": "string", "enum": ["ELEVENLABS", "NONE"] },
+        "providerVoiceId": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "PROVIDER_REQUIRED", "CLONED", "FAILED", "REVOKED"] },
+        "statusDetail": { "type": "string" },
+        "localSamplePath": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "sampleFormat": { "type": "string" },
+        "accentNotes": { "type": "string" },
+        "toneAnalysis": { "type": "string" },
+        "emotionStyle": { "type": "string" },
+        "multilingualHint": { "type": "string" },
+        "consentVerified": { "type": "boolean" },
+        "consentStatement": { "type": "string" },
+        "linkedCompanionId": { "type": "string" },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "subjectRelation", "provider", "status", "statusDetail", "durationMs", "sampleFormat", "accentNotes", "toneAnalysis", "emotionStyle", "multilingualHint", "consentVerified", "consentStatement", "revoked", "createdAt", "updatedAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Immutable audit record capturing authorization for a digital human or voice model.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["DIGITAL_HUMAN", "VOICE_MODEL"] },
+        "targetId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "statement": { "type": "string" },
+        "status": { "type": "string", "enum": ["GRANTED", "REVOKED"] },
+        "aiDisclosureAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetType", "targetId", "targetName", "statement", "status", "aiDisclosureAccepted", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single conversation turn between user and AI companion.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "companionId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "usedMemoriesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "companionId", "role", "text", "usedMemoriesCount", "createdAt", "updatedAt"]
+    },
+    "FamilyRoomItem": {
+      "title": "FamilyRoomItem",
+      "description": "Shared spatial family interaction room configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "participantNames": { "type": "array" },
+        "activeCompanionName": { "type": "string" },
+        "sharedMemoryTitle": { "type": "string" },
+        "tvModeReady": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "participantNames", "activeCompanionName", "sharedMemoryTitle", "tvModeReady", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user settings and rendering preferences."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "User's private memory vault."
+    },
+    "/users/{userId}/companions/{companionId}": {
+      "schema": { "$ref": "#/entities/CompanionProfile" },
+      "description": "User's generated digital humans, companions, memorial tributes, and living digital twins."
+    },
+    "/users/{userId}/voiceModels/{voiceId}": {
+      "schema": { "$ref": "#/entities/VoiceModelRecord" },
+      "description": "Authorized Voice DNA models and optional third-party provider IDs."
+    },
+    "/users/{userId}/consentRecords/{consentId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "Audit log of consent authorizations and revocations."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User's persistent AI conversation history."
+    },
+    "/users/{userId}/familyRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/FamilyRoomItem" },
+      "description": "User's spatial family room configurations."
+    }
+  }
+}

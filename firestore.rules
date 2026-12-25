@@ -1,0 +1,285 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isScore(v) {
+      return (v is int || v is float) && v >= 0 && v <= 100;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.reducedMotion is bool &&
+        data.renderQuality in ['CINEMATIC', 'BALANCED', 'POWER_SAVER'] &&
+        data.voiceOutputEnabled is bool &&
+        data.aiDisclosureAccepted is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMemoryItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.content is string && data.content.size() <= 2000 &&
+        data.category in ['PHOTO', 'VIDEO', 'VOICE', 'STORY'] &&
+        data.yearLabel is string && data.yearLabel.size() <= 24 &&
+        (!('mediaUri' in data) || (data.mediaUri is string && data.mediaUri.size() <= 600)) &&
+        data.tags is list && data.tags.size() <= 10 &&
+        (data.tags.size() == 0 || data.tags[0] is string) &&
+        data.approvedForAi is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCompanionProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.avatarKey in ['aria', 'julian', 'nova', 'elias', 'custom'] &&
+        (!('genderPresentation' in data) || (data.genderPresentation is string && data.genderPresentation.size() <= 40)) &&
+        data.relationLabel is string && data.relationLabel.size() <= 60 &&
+        data.speakingStyle is string && data.speakingStyle.size() <= 120 &&
+        data.bioNote is string && data.bioNote.size() <= 1200 &&
+        data.kind in ['COMPANION', 'MEMORIAL_TRIBUTE', 'LIVING_TWIN'] &&
+        isScore(data.warmth) &&
+        isScore(data.humor) &&
+        isScore(data.analytical) &&
+        isScore(data.empathy) &&
+        isScore(data.expressiveness) &&
+        isScore(data.adaptability) &&
+        isScore(data.memoryRecall) &&
+        isScore(data.relationshipDepth) &&
+        data.consentVerified is bool &&
+        data.consentStatement is string && data.consentStatement.size() <= 800 &&
+        data.voicePermission is bool &&
+        data.avatarPermission is bool &&
+        (!('sampleMediaUri' in data) || (data.sampleMediaUri is string && data.sampleMediaUri.size() <= 600)) &&
+        (!('generatedAvatarPath' in data) || (data.generatedAvatarPath is string && data.generatedAvatarPath.size() <= 600)) &&
+        (!('sideAvatarPath' in data) || (data.sideAvatarPath is string && data.sideAvatarPath.size() <= 600)) &&
+        (!('generationStatus' in data) || data.generationStatus in ['PREBUILT', 'DRAFT', 'ANALYZED', 'GENERATED', 'FAILED']) &&
+        (!('generationNotes' in data) || (data.generationNotes is string && data.generationNotes.size() <= 1000)) &&
+        (!('lightingPreset' in data) || (data.lightingPreset is string && data.lightingPreset.size() <= 40)) &&
+        (!('backgroundPreset' in data) || (data.backgroundPreset is string && data.backgroundPreset.size() <= 40)) &&
+        (!('linkedVoiceId' in data) || (data.linkedVoiceId is string && data.linkedVoiceId.size() <= 128)) &&
+        (!('linkedVoiceName' in data) || (data.linkedVoiceName is string && data.linkedVoiceName.size() <= 80)) &&
+        (!('referencePhotoCount' in data) || (data.referencePhotoCount is int && data.referencePhotoCount >= 0 && data.referencePhotoCount <= 20)) &&
+        (!('referenceVideoSelected' in data) || data.referenceVideoSelected is bool) &&
+        data.revoked is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVoiceModel(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.subjectRelation is string && data.subjectRelation.size() <= 80 &&
+        data.provider in ['ELEVENLABS', 'NONE'] &&
+        (!('providerVoiceId' in data) || (data.providerVoiceId is string && data.providerVoiceId.size() <= 160)) &&
+        data.status in ['DRAFT', 'PROVIDER_REQUIRED', 'CLONED', 'FAILED', 'REVOKED'] &&
+        data.statusDetail is string && data.statusDetail.size() <= 600 &&
+        (!('localSamplePath' in data) || (data.localSamplePath is string && data.localSamplePath.size() <= 600)) &&
+        data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 3600000 &&
+        data.sampleFormat is string && data.sampleFormat.size() <= 60 &&
+        data.accentNotes is string && data.accentNotes.size() <= 300 &&
+        data.toneAnalysis is string && data.toneAnalysis.size() <= 1200 &&
+        data.emotionStyle is string && data.emotionStyle.size() <= 80 &&
+        data.multilingualHint is string && data.multilingualHint.size() <= 80 &&
+        data.consentVerified is bool &&
+        data.consentStatement is string && data.consentStatement.size() <= 800 &&
+        (!('linkedCompanionId' in data) || (data.linkedCompanionId is string && data.linkedCompanionId.size() <= 128)) &&
+        data.revoked is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConsentRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.targetType in ['DIGITAL_HUMAN', 'VOICE_MODEL'] &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 80 &&
+        data.statement is string && data.statement.size() <= 800 &&
+        data.status in ['GRANTED', 'REVOKED'] &&
+        data.aiDisclosureAccepted is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.companionId is string && data.companionId.size() >= 1 && data.companionId.size() <= 128 &&
+        data.role in ['user', 'model'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+        data.usedMemoriesCount is int && data.usedMemoriesCount >= 0 && data.usedMemoriesCount <= 500 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFamilyRoom(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.participantNames is list && data.participantNames.size() <= 12 &&
+        (data.participantNames.size() == 0 || data.participantNames[0] is string) &&
+        data.activeCompanionName is string && data.activeCompanionName.size() <= 80 &&
+        data.sharedMemoryTitle is string && data.sharedMemoryTitle.size() <= 120 &&
+        data.tvModeReady is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'reducedMotion', 'renderQuality', 'voiceOutputEnabled', 'aiDisclosureAccepted', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'reducedMotion', 'renderQuality', 'voiceOutputEnabled', 'aiDisclosureAccepted', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'reducedMotion', 'renderQuality', 'voiceOutputEnabled', 'aiDisclosureAccepted', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(memoryId) &&
+          incoming().keys().hasAll(['userId', 'title', 'content', 'category', 'yearLabel', 'tags', 'approvedForAi', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'content', 'category', 'yearLabel', 'mediaUri', 'tags', 'approvedForAi', 'createdAt', 'updatedAt']) &&
+          isValidMemoryItem(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(memoryId) &&
+          isValidMemoryItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'category', 'yearLabel', 'mediaUri', 'tags', 'approvedForAi', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+
+      match /companions/{companionId} {
+        allow get: if isOwner(userId) && isValidId(companionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(companionId) &&
+          incoming().keys().hasAll(['userId', 'name', 'avatarKey', 'relationLabel', 'speakingStyle', 'bioNote', 'kind', 'warmth', 'humor', 'analytical', 'empathy', 'expressiveness', 'adaptability', 'memoryRecall', 'relationshipDepth', 'consentVerified', 'consentStatement', 'voicePermission', 'avatarPermission', 'revoked', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'avatarKey', 'genderPresentation', 'relationLabel', 'speakingStyle', 'bioNote', 'kind', 'warmth', 'humor', 'analytical', 'empathy', 'expressiveness', 'adaptability', 'memoryRecall', 'relationshipDepth', 'consentVerified', 'consentStatement', 'voicePermission', 'avatarPermission', 'sampleMediaUri', 'generatedAvatarPath', 'sideAvatarPath', 'generationStatus', 'generationNotes', 'lightingPreset', 'backgroundPreset', 'linkedVoiceId', 'linkedVoiceName', 'referencePhotoCount', 'referenceVideoSelected', 'revoked', 'createdAt', 'updatedAt']) &&
+          isValidCompanionProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(companionId) &&
+          isValidCompanionProfile(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatarKey', 'genderPresentation', 'relationLabel', 'speakingStyle', 'bioNote', 'kind', 'warmth', 'humor', 'analytical', 'empathy', 'expressiveness', 'adaptability', 'memoryRecall', 'relationshipDepth', 'consentVerified', 'consentStatement', 'voicePermission', 'avatarPermission', 'sampleMediaUri', 'generatedAvatarPath', 'sideAvatarPath', 'generationStatus', 'generationNotes', 'lightingPreset', 'backgroundPreset', 'linkedVoiceId', 'linkedVoiceName', 'referencePhotoCount', 'referenceVideoSelected', 'revoked', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(companionId);
+      }
+
+      match /voiceModels/{voiceId} {
+        allow get: if isOwner(userId) && isValidId(voiceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(voiceId) &&
+          incoming().keys().hasAll(['userId', 'name', 'subjectRelation', 'provider', 'status', 'statusDetail', 'durationMs', 'sampleFormat', 'accentNotes', 'toneAnalysis', 'emotionStyle', 'multilingualHint', 'consentVerified', 'consentStatement', 'revoked', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'subjectRelation', 'provider', 'providerVoiceId', 'status', 'statusDetail', 'localSamplePath', 'durationMs', 'sampleFormat', 'accentNotes', 'toneAnalysis', 'emotionStyle', 'multilingualHint', 'consentVerified', 'consentStatement', 'linkedCompanionId', 'revoked', 'createdAt', 'updatedAt']) &&
+          isValidVoiceModel(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(voiceId) &&
+          isValidVoiceModel(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subjectRelation', 'provider', 'providerVoiceId', 'status', 'statusDetail', 'localSamplePath', 'durationMs', 'sampleFormat', 'accentNotes', 'toneAnalysis', 'emotionStyle', 'multilingualHint', 'consentVerified', 'consentStatement', 'linkedCompanionId', 'revoked', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(voiceId);
+      }
+
+      match /consentRecords/{consentId} {
+        allow get: if isOwner(userId) && isValidId(consentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(consentId) &&
+          incoming().keys().hasAll(['userId', 'targetType', 'targetId', 'targetName', 'statement', 'status', 'aiDisclosureAccepted', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'targetType', 'targetId', 'targetName', 'statement', 'status', 'aiDisclosureAccepted', 'createdAt', 'updatedAt']) &&
+          isValidConsentRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(consentId) &&
+          isValidConsentRecord(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(consentId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'companionId', 'role', 'text', 'usedMemoriesCount', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'companionId', 'role', 'text', 'usedMemoriesCount', 'createdAt', 'updatedAt']) &&
+          isValidChatMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(messageId) &&
+          isValidChatMessage(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['text', 'usedMemoriesCount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /familyRooms/{roomId} {
+        allow get: if isOwner(userId) && isValidId(roomId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(roomId) &&
+          incoming().keys().hasAll(['userId', 'name', 'description', 'participantNames', 'activeCompanionName', 'sharedMemoryTitle', 'tvModeReady', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'description', 'participantNames', 'activeCompanionName', 'sharedMemoryTitle', 'tvModeReady', 'createdAt', 'updatedAt']) &&
+          isValidFamilyRoom(incoming(), userId);
+
+        allow update: if isOwner(userId) && isValidId(roomId) &&
+          isValidFamilyRoom(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'participantNames', 'activeCompanionName', 'sharedMemoryTitle', 'tvModeReady', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(roomId);
+      }
+    }
+  }
+}
